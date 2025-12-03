@@ -1,0 +1,15 @@
+cargo:rerun-if-env-changed=IS_IN_RERUN_WORKSPACE
+cargo:rerun-if-env-changed=RERUN_IS_PUBLISHING_CRATES
+cargo:rustc-env=RE_BUILD_DATETIME=
+cargo:rustc-env=RE_BUILD_GIT_HASH=
+cargo:rustc-env=RE_BUILD_GIT_BRANCH=
+cargo:rustc-env=RE_BUILD_TARGET_TRIPLE=x86_64-unknown-linux-gnu
+cargo:rustc-env=RE_BUILD_RUSTC_VERSION=1.91.1 (ed61e7d7e 2025-11-07)
+cargo:rustc-env=RE_BUILD_LLVM_VERSION=21.1.2
+cargo:rustc-env=RE_BUILD_IS_IN_RERUN_WORKSPACE=
+cargo:rerun-if-env-changed=IS_IN_RERUN_WORKSPACE
+cargo:rerun-if-env-changed=RERUN_IS_PUBLISHING_CRATES
+Checking if feature is enabled: "data_loaders"
+Checking if feature is enabled: "default"
+Checking if feature is enabled: "web_viewer"
+cargo:rustc-env=RE_BUILD_FEATURES=data_loaders

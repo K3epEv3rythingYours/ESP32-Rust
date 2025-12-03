@@ -19,7 +19,7 @@ pub struct App {
 
 impl App {
     pub fn new() -> Self {
-        Self {
+        let mut app = Self {
             current_tab: Tab::Dashboard,
             device_status: Arc::new(Mutex::new(DeviceStatus::default())),
             csi_buffer: Arc::new(Mutex::new(AllocRingBuffer::new(10000))),
@@ -30,7 +30,15 @@ impl App {
             streaming_enabled: false,
             streaming_tx: None,
             streaming_status: None,
+        };
+        
+        // Auto-start Rerun streaming
+        #[cfg(feature = "streaming")]
+        {
+            app.toggle_streaming();
         }
+        
+        app
     }
 
     pub fn next_tab(&mut self) {
@@ -79,24 +87,36 @@ impl App {
     pub fn toggle_streaming(&mut self) -> bool {
         self.streaming_enabled = !self.streaming_enabled;
 
-        if self.streaming_enabled {
-            // Create channel for streaming
-            let (tx, rx) = mpsc::channel(100);
-            self.streaming_tx = Some(tx);
+        #[cfg(feature = "streaming")]
+        {
+            if self.streaming_enabled {
+                // Create channel for streaming
+                let (tx, rx) = mpsc::channel(100);
+                self.streaming_tx = Some(tx);
 
-            // Spawn streaming task
-            let app_name = "ESP32-CSI-Live".to_string();
-            tokio::spawn(async move {
-                if let Err(e) = crate::export::stream::streaming_task(rx, app_name).await {
-                    eprintln!("Streaming task error: {}", e);
-                }
-            });
+                // Spawn streaming task
+                let app_name = "ESP32-CSI-Live".to_string();
+                tokio::spawn(async move {
+                    println!("[Rerun] Initializing streaming...");
+                    match crate::export::stream::streaming_task(rx, app_name).await {
+                        Ok(_) => println!("[Rerun] Streaming task completed"),
+                        Err(e) => eprintln!("[Rerun] Streaming task error: {}", e),
+                    }
+                });
 
-            self.streaming_status = Some("Rerun streaming started".to_string());
-        } else {
-            // Stop streaming by dropping the sender
-            self.streaming_tx = None;
-            self.streaming_status = Some("Rerun streaming stopped".to_string());
+                self.streaming_status = Some("Rerun streaming started".to_string());
+                println!("[Rerun] Streaming enabled - connect viewer to http://127.0.0.1:9876");
+            } else {
+                // Stop streaming by dropping the sender
+                self.streaming_tx = None;
+                self.streaming_status = Some("Rerun streaming stopped".to_string());
+                println!("[Rerun] Streaming disabled");
+            }
+        }
+
+        #[cfg(not(feature = "streaming"))]
+        {
+            self.streaming_status = Some("Streaming feature not enabled".to_string());
         }
 
         self.streaming_enabled

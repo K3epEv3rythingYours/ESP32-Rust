@@ -2,6 +2,102 @@ use crate::types::CSIFrame;
 use std::path::Path;
 use std::fs::File;
 use std::io::Write;
+use std::process::Command;
+
+/// Export CSI frames directly to .rrd database file
+pub fn export_database<P: AsRef<Path>>(
+    frames: &[CSIFrame],
+    rrd_path: P,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if frames.is_empty() {
+        return Err("No frames to export".into());
+    }
+
+    let rrd_path = rrd_path.as_ref();
+    let start_time = frames[0].timestamp.timestamp();
+
+    // Build the create command
+    let mut create_args = vec![
+        "create".to_string(),
+        rrd_path.to_string_lossy().to_string(),
+        format!("--start={}", start_time - 1),
+        "--step=1".to_string(),
+    ];
+
+    // Add data sources for each subcarrier
+    for i in 0..64 {
+        create_args.push(format!("DS:amp_{}:GAUGE:10:0:1000", i));
+        create_args.push(format!("DS:phase_{}:GAUGE:10:-180:180", i));
+    }
+
+    // Add RSSI and channel
+    create_args.push("DS:rssi:GAUGE:10:-100:0".to_string());
+    create_args.push("DS:channel:GAUGE:10:1:14".to_string());
+
+    // Add RRAs
+    create_args.push("RRA:AVERAGE:0.5:1:3600".to_string());
+    create_args.push("RRA:AVERAGE:0.5:60:1440".to_string());
+    create_args.push("RRA:AVERAGE:0.5:3600:168".to_string());
+    create_args.push("RRA:MAX:0.5:1:3600".to_string());
+    create_args.push("RRA:MIN:0.5:1:3600".to_string());
+
+    // Execute rrdtool create
+    let output = Command::new("rrdtool")
+        .args(&create_args)
+        .output();
+
+    match output {
+        Ok(result) if result.status.success() => {
+            // Database created, now update it with data
+            let mut last_timestamp = 0i64;
+            
+            for frame in frames {
+                let mut timestamp = frame.timestamp.timestamp();
+                
+                // Ensure timestamps are unique and increasing (RRD requirement)
+                if timestamp <= last_timestamp {
+                    timestamp = last_timestamp + 1;
+                }
+                last_timestamp = timestamp;
+                
+                let mut values = String::new();
+
+                // Add amplitude and phase for each subcarrier
+                for sc in &frame.subcarriers {
+                    values.push_str(&format!("{}:", sc.amplitude));
+                    values.push_str(&format!("{}:", sc.phase));
+                }
+
+                // Add RSSI and channel
+                values.push_str(&format!("{}:", frame.rssi));
+                values.push_str(&format!("{}", frame.channel));
+
+                // Update command
+                let update_output = Command::new("rrdtool")
+                    .args(&[
+                        "update",
+                        &rrd_path.to_string_lossy(),
+                        &format!("{}:{}", timestamp, values),
+                    ])
+                    .output()?;
+
+                if !update_output.status.success() {
+                    let err_msg = String::from_utf8_lossy(&update_output.stderr);
+                    return Err(format!("RRD update failed: {}", err_msg).into());
+                }
+            }
+
+            Ok(())
+        }
+        Ok(result) => {
+            let err_msg = String::from_utf8_lossy(&result.stderr);
+            Err(format!("RRD create failed: {}", err_msg).into())
+        }
+        Err(e) => {
+            Err(format!("rrdtool not found or not executable: {}. Install with: sudo apt install rrdtool", e).into())
+        }
+    }
+}
 
 /// Export CSI frames to RRDtool format (Round-Robin Database)
 /// This creates a text file with RRDtool commands that can be executed

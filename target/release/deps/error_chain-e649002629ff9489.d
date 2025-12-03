@@ -1,0 +1,11 @@
+/home/daniah/ESP32-Rust/target/release/deps/error_chain-e649002629ff9489.d: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/impl_error_chain_kind.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/error_chain.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/quick_main.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/backtrace.rs
+
+/home/daniah/ESP32-Rust/target/release/deps/liberror_chain-e649002629ff9489.rlib: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/impl_error_chain_kind.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/error_chain.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/quick_main.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/backtrace.rs
+
+/home/daniah/ESP32-Rust/target/release/deps/liberror_chain-e649002629ff9489.rmeta: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/impl_error_chain_kind.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/error_chain.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/quick_main.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/backtrace.rs
+
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/lib.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/impl_error_chain_kind.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/error_chain.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/quick_main.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/error-chain-0.12.4/src/backtrace.rs:

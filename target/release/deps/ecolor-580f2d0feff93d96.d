@@ -1,0 +1,12 @@
+/home/daniah/ESP32-Rust/target/release/deps/ecolor-580f2d0feff93d96.d: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/color32.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva_gamma.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/rgba.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hex_color_runtime.rs
+
+/home/daniah/ESP32-Rust/target/release/deps/libecolor-580f2d0feff93d96.rlib: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/color32.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva_gamma.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/rgba.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hex_color_runtime.rs
+
+/home/daniah/ESP32-Rust/target/release/deps/libecolor-580f2d0feff93d96.rmeta: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/color32.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva_gamma.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/rgba.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hex_color_runtime.rs
+
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/lib.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/color32.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva_gamma.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hsva.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/rgba.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ecolor-0.29.1/src/hex_color_runtime.rs:

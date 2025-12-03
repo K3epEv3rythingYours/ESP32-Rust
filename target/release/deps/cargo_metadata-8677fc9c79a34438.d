@@ -1,0 +1,11 @@
+/home/daniah/ESP32-Rust/target/release/deps/cargo_metadata-8677fc9c79a34438.d: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/dependency.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/diagnostic.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/errors.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/messages.rs
+
+/home/daniah/ESP32-Rust/target/release/deps/libcargo_metadata-8677fc9c79a34438.rlib: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/dependency.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/diagnostic.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/errors.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/messages.rs
+
+/home/daniah/ESP32-Rust/target/release/deps/libcargo_metadata-8677fc9c79a34438.rmeta: /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/lib.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/dependency.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/diagnostic.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/errors.rs /home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/messages.rs
+
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/lib.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/dependency.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/diagnostic.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/errors.rs:
+/home/daniah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_metadata-0.14.2/src/messages.rs:

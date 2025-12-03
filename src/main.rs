@@ -18,6 +18,7 @@ mod ui;
 mod processing;
 mod ml;
 mod export;
+mod test_generator;
 
 use app::App;
 use serial::SerialManager;
@@ -42,17 +43,37 @@ async fn main() -> Result<()> {
     // Create channels for CSI data
     let (tx, mut rx) = mpsc::channel::<CSIFrame>(1000);
 
-    // Spawn serial reader task
-    let serial_handle = tokio::spawn(async move {
+    // TODO: Set this to true to use mock data for testing without ESP32
+    let use_mock_data = false;
+
+    // Spawn mock data generator OR serial reader task
+    let serial_handle = if use_mock_data {
+        info!("Using MOCK DATA for testing (no ESP32 required)");
+        tokio::spawn(async move {
+            test_generator::generate_test_frames(tx).await;
+        })
+    } else {
+        tokio::spawn(async move {
         let mut serial = SerialManager::new(tx);
         let mut connected = false;
 
-        // Try to connect to COM4 first, then auto-detect
-        if serial.connect("COM4", 115200).is_err() {
-            // If COM4 fails, try auto-detect
+        // Try Linux ports first, then Windows COM ports
+        let priority_ports = vec!["/dev/ttyUSB0", "/dev/ttyUSB1", "/dev/ttyACM0", "COM4"];
+        
+        for port in &priority_ports {
+            info!("Trying port: {}", port);
+            if serial.connect(port, 115200).is_ok() {
+                info!("Connected to: {}", port);
+                connected = true;
+                break;
+            }
+        }
+
+        // If priority ports fail, try auto-detect
+        if !connected {
             if let Ok(ports) = SerialManager::list_ports() {
                 for port in ports {
-                    info!("Trying port: {}", port.port_name);
+                    info!("Auto-detecting port: {}", port.port_name);
                     if serial.connect(&port.port_name, 115200).is_ok() {
                         info!("Connected to: {}", port.port_name);
                         connected = true;
@@ -60,9 +81,6 @@ async fn main() -> Result<()> {
                     }
                 }
             }
-        } else {
-            info!("Connected to COM4");
-            connected = true;
         }
 
         if !connected {
@@ -77,19 +95,23 @@ async fn main() -> Result<()> {
             } else {
                 // Try to reconnect every 5 seconds
                 tokio::time::sleep(Duration::from_secs(5)).await;
-                if serial.connect("COM4", 115200).is_ok() {
-                    info!("Reconnected to COM4");
-                    connected = true;
+                for port in &priority_ports {
+                    if serial.connect(port, 115200).is_ok() {
+                        info!("Reconnected to {}", port);
+                        connected = true;
+                        break;
+                    }
                 }
             }
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
-    });
+        })
+    };
 
     // Main event loop
     let res = run_app(&mut terminal, &mut app, &mut rx).await;
 
-    // Restore terminal
+    // Restore terminal - critical cleanup
     disable_raw_mode()?;
     execute!(
         terminal.backend_mut(),
@@ -101,8 +123,22 @@ async fn main() -> Result<()> {
     // Cleanup
     serial_handle.abort();
 
+    // Aggressive terminal reset - clear all formatting
+    print!("\x1b[0m"); // Reset all attributes
+    print!("\x1b[?25h"); // Show cursor
+    print!("\x1b[2J"); // Clear screen
+    print!("\x1b[H"); // Move to home
+    std::io::Write::flush(&mut io::stdout())?;
+    
+    // Small delay for terminal to settle
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    
     if let Err(err) = res {
-        println!("Error: {:?}", err);
+        eprintln!("\nError: {:?}", err);
+    } else {
+        println!("\n✓ Application closed successfully");
+        println!("✓ Exported files are in: ./csi_exports/");
+        println!("\nIf terminal looks corrupted, run: reset");
     }
 
     Ok(())
@@ -138,6 +174,44 @@ async fn run_app(
                         // Quit shortcuts
                         KeyCode::Char('q') | KeyCode::Char('Q') => {
                             if key.modifiers.contains(KeyModifiers::CONTROL) || !key.modifiers.contains(KeyModifiers::SHIFT) {
+                                // Export data before quitting
+                                info!("Exporting data before quit...");
+                                let buffer = app.csi_buffer.lock().unwrap();
+                                let frames: Vec<CSIFrame> = buffer.iter().cloned().collect();
+                                drop(buffer);
+
+                                if !frames.is_empty() {
+                                    let _ = std::fs::create_dir_all("./csi_exports");
+                                    let timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
+                                    
+                                    // Export CSV
+                                    let csv_path = format!("./csi_exports/csi_data_{}.csv", timestamp);
+                                    match export::export_frames(&frames, &csv_path, export::ExportFormat::CSV) {
+                                        Ok(_) => info!("✓ Exported {} frames to CSV: {}", frames.len(), csv_path),
+                                        Err(e) => info!("✗ CSV export failed: {}", e),
+                                    }
+
+                                    // Export RRDTool database (for metrics)
+                                    #[cfg(feature = "streaming")]
+                                    {
+                                        let rrd_db_path = format!("./csi_exports/csi_data_{}_database.rrd", timestamp);
+                                        match export::rrd::export_database(&frames, &rrd_db_path) {
+                                            Ok(_) => info!("✓ Exported RRDTool database: {}", rrd_db_path),
+                                            Err(e) => info!("✗ RRDTool export failed: {} (install rrdtool if needed)", e),
+                                        }
+                                    }
+
+                                    // Export Rerun recording (for playback in Rerun viewer)
+                                    #[cfg(feature = "streaming")]
+                                    {
+                                        let rerun_path = format!("./csi_exports/csi_data_{}_rerun.rrd", timestamp);
+                                        match export::rerun_recording::export_rerun_recording(&frames, std::path::Path::new(&rerun_path)) {
+                                            Ok(_) => info!("✓ Exported Rerun recording: {} (open with: rerun {})", rerun_path, rerun_path),
+                                            Err(e) => info!("✗ Rerun recording export failed: {}", e),
+                                        }
+                                    }
+                                }
+                                
                                 app.quit();
                             }
                         }
@@ -179,29 +253,36 @@ async fn run_app(
                         KeyCode::Char('r') | KeyCode::Char('R') => {
                             if key.modifiers.contains(KeyModifiers::CONTROL) {
                                 // Ctrl+R - Export to RRD format
-                                info!("RRD export triggered");
-                                let buffer = app.csi_buffer.lock().unwrap();
-                                let frames: Vec<CSIFrame> = buffer.iter().cloned().collect();
-                                drop(buffer);
+                                #[cfg(feature = "streaming")]
+                                {
+                                    info!("RRD export triggered");
+                                    let buffer = app.csi_buffer.lock().unwrap();
+                                    let frames: Vec<CSIFrame> = buffer.iter().cloned().collect();
+                                    drop(buffer);
 
-                                if !frames.is_empty() {
-                                    let timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
-                                    let rrd_path = format!("./csi_exports/csi_commands_{}.sh", timestamp);
+                                    if !frames.is_empty() {
+                                        let timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
+                                        let rrd_path = format!("./csi_exports/csi_commands_{}.sh", timestamp);
 
-                                    let _ = std::fs::create_dir_all("./csi_exports");
+                                        let _ = std::fs::create_dir_all("./csi_exports");
 
-                                    match export::rrd::export(&frames, &rrd_path) {
-                                        Ok(_) => {
-                                            info!("Exported RRD commands to {}", rrd_path);
-                                            app.export_status = Some(format!("RRD script: {}", rrd_path));
-                                        },
-                                        Err(e) => {
-                                            info!("RRD export failed: {}", e);
-                                            app.export_status = Some(format!("RRD export failed: {}", e));
+                                        match export::rrd::export(&frames, &rrd_path) {
+                                            Ok(_) => {
+                                                info!("Exported RRD commands to {}", rrd_path);
+                                                app.export_status = Some(format!("RRD script: {}", rrd_path));
+                                            },
+                                            Err(e) => {
+                                                info!("RRD export failed: {}", e);
+                                                app.export_status = Some(format!("RRD export failed: {}", e));
+                                            }
                                         }
+                                    } else {
+                                        app.export_status = Some("No data to export".to_string());
                                     }
-                                } else {
-                                    app.export_status = Some("No data to export".to_string());
+                                }
+                                #[cfg(not(feature = "streaming"))]
+                                {
+                                    app.export_status = Some("RRD export not enabled. Compile with --features streaming".to_string());
                                 }
                             } else {
                                 // Regular 'r' key - reset view
@@ -368,8 +449,18 @@ async fn run_app(
         // Process incoming CSI frames
         let mut frames_received = false;
         while let Ok(frame) = rx.try_recv() {
-            app.add_frame(frame);
+            app.add_frame(frame.clone());
             frames_received = true;
+            
+            // Update device status when we receive data
+            if let Ok(mut status) = app.device_status.lock() {
+                status.connected = true;
+                let mac_str = format!("{:02X}:{:02X}:{:02X}:{:02X}:{:02X}:{:02X}", 
+                    frame.mac_address[0], frame.mac_address[1], frame.mac_address[2],
+                    frame.mac_address[3], frame.mac_address[4], frame.mac_address[5]);
+                status.port = format!("/dev/ttyUSB0 ({})", mac_str);
+                status.frames_received += 1;
+            }
         }
 
         // Trigger redraw if new frames arrived (but throttled by frame rate)

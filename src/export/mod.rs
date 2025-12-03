@@ -8,6 +8,8 @@ pub mod hdf5;
 pub mod rrd;
 #[cfg(feature = "streaming")]
 pub mod stream;
+#[cfg(feature = "streaming")]
+pub mod rerun_recording;
 
 use crate::types::CSIFrame;
 use std::path::Path;

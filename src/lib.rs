@@ -5,6 +5,7 @@ pub mod ui;
 pub mod processing;
 pub mod ml;
 pub mod export;
+pub mod test_generator;
 
 pub use app::App;
 pub use types::{CSIFrame, Tab, Bandwidth, SubcarrierData, DeviceStatus, DetectedActivity, SignalConfig};

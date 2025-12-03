@@ -1,0 +1,32 @@
+cargo:rerun-if-env-changed=IS_IN_RERUN_WORKSPACE
+cargo:rerun-if-env-changed=RERUN_IS_PUBLISHING_CRATES
+cargo:rustc-env=RE_BUILD_DATETIME=
+cargo:rustc-env=RE_BUILD_GIT_HASH=
+cargo:rustc-env=RE_BUILD_GIT_BRANCH=
+cargo:rustc-env=RE_BUILD_TARGET_TRIPLE=x86_64-unknown-linux-gnu
+cargo:rustc-env=RE_BUILD_RUSTC_VERSION=1.91.1 (ed61e7d7e 2025-11-07)
+cargo:rustc-env=RE_BUILD_LLVM_VERSION=21.1.2
+cargo:rustc-env=RE_BUILD_IS_IN_RERUN_WORKSPACE=
+cargo:rerun-if-env-changed=IS_IN_RERUN_WORKSPACE
+cargo:rerun-if-env-changed=RERUN_IS_PUBLISHING_CRATES
+Checking if feature is enabled: "analytics"
+Checking if feature is enabled: "clap"
+Checking if feature is enabled: "data_loaders"
+Checking if feature is enabled: "dataframe"
+Checking if feature is enabled: "default"
+Checking if feature is enabled: "demo"
+Checking if feature is enabled: "ecolor"
+Checking if feature is enabled: "glam"
+Checking if feature is enabled: "grpc"
+Checking if feature is enabled: "image"
+Checking if feature is enabled: "log"
+Checking if feature is enabled: "map_view"
+Checking if feature is enabled: "mint"
+Checking if feature is enabled: "nasm"
+Checking if feature is enabled: "native_viewer"
+Checking if feature is enabled: "run"
+Checking if feature is enabled: "sdk"
+Checking if feature is enabled: "server"
+Checking if feature is enabled: "unindent"
+Checking if feature is enabled: "web_viewer"
+cargo:rustc-env=RE_BUILD_FEATURES=analytics data_loaders dataframe default demo glam image log map_view sdk server
